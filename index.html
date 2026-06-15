@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>WOLF LABS | The Corporate Spy</title>
+    
+    <!-- Fonts: Share Tech Mono (Terminal), Inter (Clean UI) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    
+    <!-- Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        bgBase: '#020617',       /* Deep Midnight Blue */
+                        panelDark: '#0F172A',    /* Darker Slate */
+                        panelHover: '#1E293B',   /* Lighter Slate */
+                        textMain: '#F8FAFC',     /* White */
+                        textMuted: '#94A3B8',    /* Muted Slate */
+                        accentHacker: '#10B981', /* Hacker Green */
+                        accentAmber: '#F59E0B',  /* Warning Amber */
+                        dangerRed: '#EF4444'     /* Alert Red */
+                    },
+                    fontFamily: {
+                        epic: ['"Share Tech Mono"', 'monospace'],
+                        ui: ['"Inter"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { 
+            background-color: #020617; color: #F8FAFC; overflow: hidden; font-family: 'Inter', sans-serif; 
+            transition: background-color 1s ease; 
+            background-image: 
+                linear-gradient(rgba(16, 185, 129, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(16, 185, 129, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        /* Immersive Shift Class (Alert Mode) */
+        body.immersive-shift { background-color: #1A0505; background-image: none; }
+        body.immersive-shift .ws-panel { border-color: rgba(239, 68, 68, 0.4); box-shadow: 0 10px 40px rgba(239, 68, 68, 0.15); }
+        
+        .ws-panel { background: #0F172A; border: 1px solid #1E293B; box-shadow: 0 15px 35px rgba(0,0,0,0.8); }
+        
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: #1E293B; border-radius: 10px; }
+
+        /* Animations */
+        @keyframes fadeOut { to { opacity: 0; pointer-events: none; } }
+        .fade-out { animation: fadeOut 0.8s forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        .fade-in { animation: fadeIn 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) forwards; }
+        @keyframes damageShake { 0%, 100% { transform: translateX(0); } 20%, 60% { transform: translateX(-15px); } 40%, 80% { transform: translateX(15px); } }
+        .damage-shake { animation: damageShake 0.4s ease-in-out; }
+        @keyframes slideDown { 0% { transform: translateY(-100%); opacity: 0; } 10%, 90% { transform: translateY(0); opacity: 1; } 100% { transform: translateY(-100%); opacity: 0; } }
+        .praise-slide { animation: slideDown 3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        /* Agent Drawer */
+        .teacher-drawer { position: fixed; top: 0; right: -400px; width: 400px; height: 100vh; background: #020617; z-index: 200; transition: right 0.4s cubic-bezier(0.4, 0, 0.2, 1); border-left: 1px solid #10B981; box-shadow: -10px 0 40px rgba(0,0,0,0.9); }
+        .teacher-drawer.open { right: 0; }
+
+        /* Levers */
+        .lever-track { width: 140px; height: 48px; background: #020617; border-radius: 24px; position: relative; cursor: pointer; border: 2px solid #1E293B; }
+        .lever-thumb { width: 56px; height: 40px; background: #94A3B8; border-radius: 20px; position: absolute; top: 2px; left: 4px; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); }
+        .lever-track.toggled .lever-thumb { left: 76px; background: #10B981; box-shadow: 0 0 15px rgba(16, 185, 129, 0.5); }
+
+        .progress-bar-fill { transition: width 0.3s ease; }
+        .glow-green { text-shadow: 0 0 15px rgba(16, 185, 129, 0.6); }
+
+        /* Custom Cyber Button */
+        .btn-cyber { background: transparent; color: #10B981; border: 1px solid #10B981; font-family: 'Share Tech Mono', monospace; text-transform: uppercase; font-size: 1.1rem; letter-spacing: 0.15em; font-weight: bold; transition: all 0.3s ease; cursor: pointer; box-shadow: inset 0 0 10px rgba(16, 185, 129, 0.1); }
+        .btn-cyber:hover { background: #10B981; color: #020617; box-shadow: 0 0 20px rgba(16, 185, 129, 0.4); }
+        .btn-cyber:active { transform: scale(0.98); }
+
+        /* Mechanics Specifics */
+        .bug-target { color: #EF4444; border-bottom: 2px dashed #EF4444; cursor: pointer; padding: 0 4px; transition: all 0.2s; position: relative; font-weight: bold; }
+        .bug-target:hover { background: rgba(239, 68, 68, 0.1); }
+        .bug-target.solved { color: #10B981; border-bottom: 2px solid #10B981; pointer-events: none; background: transparent; }
+
+        .polygraph-line { stroke-dasharray: 100; stroke-dashoffset: 100; animation: polygraph 2s linear infinite; }
+        @keyframes polygraph { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+        
+        .vocab-link { color: #10B981; font-weight: 600; border-bottom: 1px dashed #10B981; cursor: pointer; transition: all 0.2s; }
+        .vocab-link:hover { background: rgba(16, 185, 129, 0.1); }
+        .vocab-link.active { background: #10B981; color: #020617; }
+    </style>
+</head>
+<body class="flex flex-col h-screen select-none relative">
+    
+    <div id="loading-screen" class="fixed inset-0 z-[1000] bg-bgBase flex flex-col items-center justify-center">
+        <div class="text-accentHacker text-6xl mb-6 animate-pulse glow-green"><i class="fa-solid fa-user-secret"></i></div>
+        <h1 class="font-epic text-5xl md:text-7xl text-textMain tracking-[0.2em] mb-4 uppercase">THE CORPORATE SPY</h1>
+        <p class="font-ui text-textMuted tracking-widest mb-12 font-bold uppercase text-sm border-b border-[#333] pb-2">Level A1 Protocol</p>
+        <button onclick="initializeSystem()" class="btn-cyber px-12 py-4 rounded">INITIALIZE LINK</button>
+    </div>
+
+    <div id="damage-overlay" class="fixed inset-0 z-[800] bg-dangerRed/10 border-8 border-dangerRed/40 opacity-0 pointer-events-none transition-opacity duration-100 flex items-center justify-center">
+        <i class="fa-solid fa-triangle-exclamation text-9xl text-dangerRed opacity-30 animate-ping"></i>
+    </div>
+
+    <div id="praise-overlay" class="fixed top-0 left-0 w-full z-[900] flex justify-center pointer-events-none transform -translate-y-full">
+        <div id="praise-card" class="mt-8 bg-accentHacker text-bgBase px-16 py-6 rounded-b-xl shadow-[0_20px_50px_rgba(16,185,129,0.3)] border-2 border-t-0 border-[#FFF] text-center">
+            <h2 id="praise-text" class="font-epic text-4xl md:text-5xl font-black uppercase tracking-widest mb-2">ACCESS GRANTED!</h2>
+            <p id="praise-sub" class="font-ui text-sm font-bold tracking-[0.3em] uppercase">Data Secured</p>
+        </div>
+    </div>
+
+    <div id="teacher-panel" class="teacher-drawer p-8 flex flex-col">
+        <div class="flex justify-between items-center mb-8 border-b border-[#1E293B] pb-4">
+            <h2 class="font-epic text-3xl text-accentHacker tracking-widest uppercase"><i class="fa-solid fa-headset mr-3"></i> Handler</h2>
+            <button onclick="toggleTeacherPanel()" class="text-textMuted hover:text-accentHacker transition-colors"><i class="fa-solid fa-xmark text-3xl"></i></button>
+        </div>
+        <textarea id="teacher-notes" class="flex-1 bg-[#0F172A] border border-[#1E293B] p-5 font-epic text-lg text-textMain focus:outline-none focus:border-accentHacker resize-none mb-8 rounded-lg leading-relaxed shadow-inner" placeholder="> Input agent performance data, grammar flaws, and syntax corrections here..."></textarea>
+        <div class="space-y-4">
+            <p class="font-epic text-xl text-textMuted tracking-[0.3em] uppercase text-center font-bold">Approve Data</p>
+            <button onclick="triggerPraise('FLAWLESS INTEL!', 'Perfect Grammar')" class="w-full py-4 bg-transparent border border-accentHacker text-accentHacker hover:bg-accentHacker hover:text-bgBase transition-all font-epic font-bold text-lg tracking-widest uppercase rounded">Approve Grammar</button>
+        </div>
+    </div>
+
+    <header class="h-24 bg-[#020617] border-b border-[#1E293B] z-100 flex items-center justify-between px-8 shrink-0 relative z-40">
+        <div class="flex items-center gap-8">
+            <div id="health-bar" class="flex gap-3 text-xl text-dangerRed">
+                <i class="fa-solid fa-shield" id="hp-1"></i><i class="fa-solid fa-shield" id="hp-2"></i><i class="fa-solid fa-shield" id="hp-3"></i>
+            </div>
+            <div class="flex flex-col border-l border-[#1E293B] pl-6">
+                <span class="font-epic text-[10px] text-textMuted uppercase tracking-[0.3em] font-bold">Intel Points</span>
+                <span id="xp-counter" class="font-epic text-2xl text-accentHacker tracking-widest leading-none glow-green">0000</span>
+            </div>
+        </div>
+        <div class="absolute left-1/2 -translate-x-1/2 text-center bg-[#0F172A] px-10 py-3 border border-[#1E293B] rounded-b-xl border-t-0 shadow-lg">
+            <p id="hud-name" class="font-epic text-2xl text-textMain tracking-[0.2em] uppercase">GUEST_AGENT</p>
+            <p class="font-ui text-[9px] text-accentHacker tracking-[0.2em] uppercase mt-1 font-bold">Field Operative (A1)</p>
+        </div>
+        <div class="flex items-center gap-4">
+            <button onclick="toggleFullScreen()" class="w-12 h-12 border border-[#1E293B] bg-[#0F172A] flex items-center justify-center rounded text-textMuted hover:border-accentHacker hover:text-accentHacker transition-colors"><i class="fa-solid fa-expand text-lg" id="fs-icon"></i></button>
+            <button onclick="toggleTeacherPanel()" class="font-epic text-lg font-bold text-bgBase bg-accentHacker tracking-widest uppercase px-6 py-3 rounded hover:shadow-[0_0_15px_rgba(16,185,129,0.4)] transition-all"><i class="fa-solid fa-satellite-dish mr-2"></i> Handler</button>
+        </div>
+    </header>
+
+    <main id="arena" class="flex-1 relative overflow-y-auto overflow-x-hidden flex items-center justify-center p-4 md:p-8">
+        <div id="step-container" class="w-full max-w-5xl transition-all duration-300 relative z-10 h-full flex flex-col justify-center pb-20"></div>
+    </main>
+
+    <footer class="h-20 bg-[#020617] border-t border-[#1E293B] z-100 flex items-center justify-between px-8 shrink-0 relative z-40">
+        <div class="w-1/3">
+            <div class="w-full bg-[#0F172A] h-1.5 rounded-full overflow-hidden border border-[#1E293B]">
+                <div id="progress-fill" class="h-full bg-accentHacker transition-all duration-500 shadow-[0_0_10px_rgba(16,185,129,0.8)]" style="width: 4%"></div>
+            </div>
+        </div>
+        <div class="w-1/3 text-center">
+            <span id="page-counter" class="font-epic font-bold text-textMuted text-sm tracking-[0.4em] uppercase">PAGE 01 / 20</span>
+        </div>
+        <div class="w-1/3 flex justify-end gap-6">
+            <button id="btn-prev" onclick="nav(-1)" class="w-10 h-10 flex items-center justify-center text-textMuted border border-[#1E293B] rounded hover:border-accentHacker hover:text-accentHacker disabled:opacity-20 transition-all"><i class="fa-solid fa-chevron-left text-sm"></i></button>
+            <button id="btn-next" onclick="nav(1)" class="w-10 h-10 flex items-center justify-center text-bgBase bg-accentHacker rounded hover:scale-110 shadow-[0_0_15px_rgba(16,185,129,0.4)] disabled:opacity-20 transition-all disabled:hover:scale-100"><i class="fa-solid fa-chevron-right text-sm"></i></button>
+        </div>
+    </footer>
+
+    <script>
+        let state = { step: 0, hp: 3, xp: 0, studentName: "GUEST_AGENT", mechanics: {} };
+        let autoAdvanceTimeout = null;
+
+        const buildSpeakingPrompt = (q, starter) => {
+            if(!q) return '';
+            return `
+                <div class="mt-10 fade-in w-full max-w-2xl mx-auto bg-[#0F172A] border border-[#1E293B] border-l-4 border-l-accentHacker p-8 rounded-lg shadow-2xl relative overflow-hidden">
+                    <div class="absolute -right-4 -top-4 text-8xl text-bgBase opacity-50"><i class="fa-solid fa-walkie-talkie"></i></div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <span class="text-accentHacker font-epic font-bold text-xs tracking-[0.3em] uppercase bg-accentHacker/10 px-3 py-1 rounded">HANDLER PROMPT</span>
+                    </div>
+                    <p class="font-ui text-2xl text-textMain mb-4 relative z-10 leading-snug font-bold">"${q}"</p>
+                    <p class="font-epic text-accentAmber text-xl tracking-widest relative z-10">"${starter}"</p>
+                </div>`;
+        };
+
+        const lesson = [
+            /* 00 */ { type: 'cover', title: 'THE CORPORATE SPY', subtitle: 'Infiltration Protocol', desc: 'A1 Level. Master the Present Simple (He/She/It), Daily Routines, and Questions with Does.', icon: 'fa-user-secret' },
+            /* 01 */ { type: 'idReg', title: 'AGENT LOGIN', desc: 'Enter your alias to access the agency database.' },
+            
+            /* 02 */ { type: 'targetID', title: 'TARGET IDENTIFICATION', instruction: 'Read the intel. Who is the target we need to spy on?', 
+                       options: [
+                           { id: 'dev', label: 'Software Engineer', desc: 'He writes code and fixes computers.', icon: 'fa-laptop-code' },
+                           { id: 'ceo', label: 'The CEO', desc: 'He manages the company and has big meetings.', icon: 'fa-user-tie' },
+                           { id: 'guard', label: 'Security Guard', desc: 'He protects the building at night.', icon: 'fa-shield-halved' }
+                       ], ans: 'ceo',
+                       followUpQ: 'What is your job? What do you do every day?', starter: '"I am a... Every day I..."' },
+                       
+            /* 03 */ { type: 'easyReaderTerminal', title: 'INTERCEPTED MEMO', date: '08:00 HRS', 
+                       text: 'Attention all agents. The target is highly dangerous. <span class="vocab-link" onclick="openVocabModal(this, \'Affirmative (He)\', \'Add S to the verb.\', \'Where do you work?\', \'I work in...\')">He works</span> in the main office. <span class="vocab-link" onclick="openVocabModal(this, \'Negative (He)\', \'Use DOES NOT (Doesn\\\'t).\', \'Does he talk a lot?\', \'No, he doesn\\\'t...\')">He does not talk</span> to anyone. <span class="vocab-link" onclick="openVocabModal(this, \'Affirmative (He)\', \'Add S to the verb.\', \'What time do you leave work/school?\', \'I leave at...\')">He leaves</span> at midnight. Observe his routine carefully.', 
+                       followUpQ: 'What time does the target leave the office?', starter: '"He leaves at..."' },
+            
+            /* 04 */ { type: 'matchVocab', title: 'SPY DICTIONARY', pairs: [{w:'Routine', d:'The things you do every day at the same time.'}, {w:'Office', d:'The place where people work at desks.'}, {w:'Meeting', d:'When people talk together about business.'}] },
+            
+            /* 05 */ { type: 'bugFixer', title: 'ENCRYPTED CHAT 1', instruction: 'Find the grammar bug and click to fix it.', 
+                       htmlText: 'Target A: Where is the boss?<br>Target B: I don\'t know. <span class="bug-target" data-ans="He doesn\'t">He don\'t</span> tell me anything.', 
+                       followUpQ: 'Does your boss tell you secrets?', starter: '"Yes, he tells me... / No, he doesn\'t..."' },
+                       
+            /* 06 */ { type: 'shift', title: 'GRAMMAR PROTOCOL', desc: 'Alert! To report the target\'s routine, you must master the "S" rule for He, She, and It.', bg: 'immersive-shift' },
+            
+            /* 07 */ { type: 'lever', title: 'GRAMMAR: THE "S" RULE', conceptA: 'I / You / We / They', textA: 'I WORK in the office.', conceptB: 'He / She / It', textB: 'He WORKS in the office.', rule: 'In Affirmative sentences, always add "S" (or "ES") to the verb for He, She, and It.' },
+            /* 08 */ { type: 'lever', title: 'GRAMMAR: NEGATIVE', conceptA: 'I / You / We / They', textA: 'I DO NOT (DON\'T) know.', conceptB: 'He / She / It', textB: 'She DOES NOT (DOESN\'T) know.', rule: 'In Negative sentences, use DOESN\'T. The main verb loses the "S" (She doesn\'t work).' },
+
+            /* 09 */ { type: 'mcqTrial', title: 'SYNTAX CHECK 1', q: 'The CEO ___ coffee every morning.', options: ['drink', 'drinks', 'drinking'], correct: 1, followUpQ: 'Do you drink coffee every morning?', starter: '"Yes, I drink... / No, I don\'t..."' },
+            /* 10 */ { type: 'mcqTrial', title: 'SYNTAX CHECK 2', q: 'The secretary ___ work on Sundays.', options: ['don\'t', 'doesn\'t', 'isn\'t'], correct: 1, followUpQ: 'Do you work on Sundays?', starter: '"Yes, I work / No, I don\'t work..."' },
+
+            /* 11 */ { type: 'decoder', title: 'SYSTEM HACK', blocks: ['Does', 'work', 'he', 'in the', 'office?'], correct: 'Does he work in the office?', followUpQ: 'Where do you work?', starter: '"I work in..."' },
+
+            /* 12 */ { type: 'easyReaderTerminal', title: 'SURVEILLANCE LOG', date: '14:30 HRS', 
+                       text: 'The CEO is leaving the building. <span class="vocab-link" onclick="openVocabModal(this, \'Irregular (He)\', \'Have becomes Has.\', \'Do you have a briefcase?\', \'Yes, I have / No, I don\\\'t have...\')">He has</span> a black briefcase. <span class="vocab-link" onclick="openVocabModal(this, \'Affirmative (He)\', \'Add S to the verb.\', \'How do you get to work/school?\', \'I get into a car / I take a bus...\')">He gets into</span> a black car. <span class="vocab-link" onclick="openVocabModal(this, \'Question (He)\', \'Use DOES for questions.\', \'Where do you go on weekends?\', \'I go to...\')">Where does he go</span> every day at 14:30? We need to follow him.', 
+                       followUpQ: 'What time do you usually leave work or school?', starter: '"I usually leave at..."' },
+
+            /* 13 */ { type: 'bugFixer', title: 'ENCRYPTED CHAT 2', instruction: 'Find the grammar bug and click to fix it.', 
+                       htmlText: 'Target A: We need the password.<br>Target B: Ask the secretary. <span class="bug-target" data-ans="She knows">She know</span> everything.', 
+                       followUpQ: 'Who knows the password to your phone?', starter: '"Only I know it / My partner knows it..."' },
+
+            /* 14 */ { type: 'qRoulette', title: 'CO-WORKER ROULETTE', instruction: 'Spin to answer a question about someone else (Use He/She).', 
+                       questions: ['What does your mother do?', 'Does your best friend play sports?', 'What time does your father wake up?', 'Does your teacher drink coffee?'] },
+            /* 15 */ { type: 'qRoulette', title: 'AGENCY ROULETTE', instruction: 'Spin for another intel request.', 
+                       questions: ['Does the CEO work hard?', 'Where does the target live?', 'What time does the meeting start?', 'Does the security guard sleep at night?'] },
+
+            /* 16 */ { type: 'crossroads', title: 'THE BRIBE', dilemma: 'The CEO discovers you. He offers you 1 million dollars to delete the surveillance files. Do you take the money, or do you report him to the agency?', opt1: 'Take the Money', opt2: 'Report Him' },
+
+            /* 17 */ { type: 'polygraph', title: 'POLYGRAPH TEST 1', statement: '"A good spy doesn\'t ask questions, he only observes." Do you agree?', starter: '"I agree/disagree because..."' },
+            /* 18 */ { type: 'polygraph', title: 'POLYGRAPH TEST 2', statement: '"Money is more important than the truth." Do you agree?', starter: '"I agree/disagree because..."' },
+            
+            /* 19 */ { type: 'homework', title: 'MISSION COMPLETE', desc: 'The CEO is captured (or you are rich). Download the Spy DB App to train your grammar reflexes.', appName: 'Spy DB App' },
+            /* 20 */ { type: 'curtain', title: 'MASTER SPY', desc: 'You mastered the Present Simple (He/She/It), Daily Routines, and Questions with Does!' }
+        ];
+
+        function initializeSystem() { document.getElementById('loading-screen').classList.add('fade-out'); loadNotes(); render(); }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {});
+                document.getElementById('fs-icon').classList.replace('fa-expand', 'fa-compress');
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                    document.getElementById('fs-icon').classList.replace('fa-compress', 'fa-expand');
+                }
+            }
+        }
+
+        function updateHUD() {
+            for(let i=1; i<=3; i++) {
+                const heart = document.getElementById(`hp-${i}`);
+                heart.style.opacity = (i <= state.hp) ? "1" : "0.2";
+            }
+            document.getElementById('hud-name').innerText = state.studentName;
+            document.getElementById('xp-counter').innerText = String(state.xp).padStart(4, '0');
+            
+            const total = lesson.length;
+            document.getElementById('page-counter').innerText = `PAGE ${String(state.step + 1).padStart(2, '0')} / ${total}`;
+            document.getElementById('progress-fill').style.width = `${((state.step + 1) / total) * 100}%`;
+            
+            document.getElementById('btn-prev').disabled = state.step === 0;
+            document.getElementById('btn-next').disabled = state.step === total - 1;
+            
+            if(lesson[state.step].bg === 'immersive-shift') document.body.classList.add('immersive-shift');
+            else document.body.classList.remove('immersive-shift');
+        }
+
+        function nav(dir) { 
+            if(autoAdvanceTimeout) { clearTimeout(autoAdvanceTimeout); autoAdvanceTimeout = null; }
+            let n = state.step + dir; 
+            if(n >= 0 && n < lesson.length) { 
+                state.step = n; 
+                render(); 
+            } 
+        }
+
+        function takeDamage() {
+            if(state.hp > 0) state.hp--;
+            const overlay = document.getElementById('damage-overlay');
+            overlay.classList.replace('opacity-0', 'opacity-100');
+            document.getElementById('arena').classList.add('damage-shake');
+            updateHUD();
+            setTimeout(() => { overlay.classList.replace('opacity-100', 'opacity-0'); document.getElementById('arena').classList.remove('damage-shake'); }, 400);
+        }
+
+        function triggerPraise(mainText = 'INTEL VERIFIED!', subText = 'DATA SECURED') {
+            const overlay = document.getElementById('praise-overlay');
+            const card = document.getElementById('praise-card');
+            document.getElementById('praise-text').innerText = mainText; document.getElementById('praise-sub').innerText = subText;
+            state.xp += 100; updateHUD();
+            
+            overlay.classList.remove('opacity-0', 'pointer-events-none');
+            card.classList.remove('praise-slide'); void card.offsetWidth; card.classList.add('praise-slide');
+            
+            shootConfetti();
+            setTimeout(() => { overlay.classList.add('opacity-0', 'pointer-events-none'); }, 2000);
+        }
+
+        function toggleTeacherPanel() { document.getElementById('teacher-panel').classList.toggle('open'); }
+
+        const notesEl = document.getElementById('teacher-notes');
+        function loadNotes() { const saved = localStorage.getItem('wolfNotes_Spy'); if(saved) notesEl.value = saved; }
+        notesEl.addEventListener('input', () => { localStorage.setItem('wolfNotes_Spy', notesEl.value); });
+
+        // --- STREAMING_CHUNK:Render Engine ---
+        function render() {
+            const container = document.getElementById('step-container');
+            const d = lesson[state.step];
+            container.innerHTML = ''; updateHUD();
+            let content = '';
+
+            switch(d.type) {
+                case 'cover':
+                    content = `
+                        <div class="text-center fade-in flex flex-col items-center">
+                            <i class="fa-solid ${d.icon} text-7xl text-accentHacker mb-6 glow-green"></i>
+                            <h1 class="font-epic text-6xl md:text-8xl text-textMain tracking-[0.2em] uppercase mb-4">${d.title}</h1>
+                            <h2 class="font-epic text-2xl text-accentAmber tracking-[0.4em] uppercase mb-8 font-bold border-b border-accentAmber pb-2 inline-block">${d.subtitle}</h2>
+                            <p class="font-ui text-sm text-textMuted max-w-lg mx-auto ws-panel p-6 border-l-4 border-accentHacker leading-relaxed">${d.desc}</p>
+                        </div>`;
+                    break;
+                case 'idReg':
+                    content = `
+                        <div class="text-center fade-in w-full max-w-xl mx-auto ws-panel p-16 rounded border-t-4 border-accentHacker">
+                            <i class="fa-solid fa-fingerprint text-5xl text-accentHacker mb-6"></i>
+                            <h2 class="font-epic text-4xl text-textMain mb-4 tracking-widest uppercase">${d.title}</h2>
+                            <p class="font-ui text-textMuted text-sm font-bold mb-10 uppercase tracking-widest">${d.desc}</p>
+                            <div class="relative mb-12">
+                                <input type="text" id="id-input" class="w-full bg-[#020617] border border-[#1E293B] p-5 text-center font-epic text-2xl text-accentHacker focus:outline-none focus:border-accentHacker transition-colors uppercase rounded tracking-widest" placeholder="ENTER ALIAS">
+                            </div>
+                            <button onclick="registerID()" class="w-full btn-cyber py-5 rounded">ACCESS DATABASE</button>
+                        </div>`;
+                    break;
+                case 'targetID':
+                    content = `
+                        <div class="w-full max-w-5xl mx-auto fade-in flex flex-col items-center">
+                            <p class="font-epic text-accentAmber tracking-[0.3em] text-sm mb-4 uppercase font-bold border-b border-accentAmber inline-block pb-1"><i class="fa-solid fa-crosshairs mr-2"></i> Mission Objective</p>
+                            <h2 class="font-epic text-5xl text-textMain mb-6 tracking-widest uppercase">${d.title}</h2>
+                            <p class="font-ui text-textMuted text-base mb-10 font-bold uppercase tracking-widest text-center">${d.instruction}</p>
+                            
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 w-full mb-10">
+                                ${d.options.map(opt => `
+                                    <button onclick="selectBrief(this, '${opt.id}', '${d.ans}')" class="brief-card bg-panelDark border border-[#1E293B] p-8 text-center hover:border-accentHacker transition-all rounded relative overflow-hidden group flex flex-col cursor-pointer">
+                                        <div class="absolute top-0 left-0 w-full h-1 bg-accentHacker opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                                        <i class="fa-solid ${opt.icon} text-5xl text-textMuted group-hover:text-accentHacker mb-6 transition-colors mx-auto"></i>
+                                        <h3 class="font-epic text-2xl text-textMain mb-3 uppercase tracking-widest">${opt.label}</h3>
+                                        <p class="font-ui text-sm text-textMuted leading-relaxed flex-1">${opt.desc}</p>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="follow-up-box" class="hidden w-full max-w-3xl">${buildSpeakingPrompt(d.followUpQ, d.starter)}</div>
+                        </div>`;
+                    break;
+                case 'easyReaderTerminal':
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto fade-in">
+                            <p class="font-epic text-center text-accentHacker tracking-[0.3em] text-sm mb-4 uppercase font-bold"><i class="fa-solid fa-terminal mr-2"></i> SYSTEM TERMINAL</p>
+                            <p class="font-ui text-accentHacker font-bold text-xs mb-6 text-center animate-pulse tracking-widest uppercase"><i class="fa-solid fa-hand-pointer mr-2"></i> Click highlighted text to decrypt syntax</p>
+                            <div class="w-full bg-[#020617] border border-[#1E293B] rounded overflow-hidden shadow-2xl">
+                                <div class="bg-[#0F172A] p-3 flex items-center gap-2 border-b border-[#1E293B]">
+                                    <div class="w-3 h-3 rounded-full bg-dangerRed"></div>
+                                    <div class="w-3 h-3 rounded-full bg-accentAmber"></div>
+                                    <div class="w-3 h-3 rounded-full bg-accentHacker"></div>
+                                    <span class="ml-4 font-epic text-textMuted text-xs tracking-widest">${d.date} | ${d.title}</span>
+                                </div>
+                                <div class="p-10 font-epic text-3xl text-textMain leading-relaxed">
+                                    <span class="animate-pulse text-accentHacker">_></span> ${d.text}
+                                </div>
+                            </div>
+                            
+                            <div id="vocab-modal" class="hidden mt-8 ws-panel p-8 rounded border-l-4 border-accentHacker fade-in bg-[#0A0F1C] relative overflow-hidden">
+                                <div class="absolute -right-4 -bottom-4 text-8xl text-bgBase opacity-50"><i class="fa-solid fa-unlock-keyhole"></i></div>
+                                <div class="flex items-center gap-4 mb-4 border-b border-[#1E293B] pb-4 relative z-10">
+                                    <i class="fa-solid fa-code text-3xl text-accentHacker"></i>
+                                    <div>
+                                        <h3 id="modal-title" class="font-epic text-2xl text-accentHacker font-black uppercase tracking-widest"></h3>
+                                        <p id="modal-def" class="font-ui text-lg text-textMain font-bold"></p>
+                                    </div>
+                                </div>
+                                <div id="modal-speaking" class="mt-4 relative z-10">
+                                    <p class="font-epic text-accentAmber text-xs tracking-widest uppercase mb-2 font-bold">Handler Prompt</p>
+                                    <p id="modal-q" class="font-ui text-xl text-textMain font-bold mb-3"></p>
+                                    <p id="modal-starter" class="font-epic text-accentAmber text-2xl tracking-widest"></p>
+                                </div>
+                            </div>
+
+                            <div class="mt-8 w-full" id="terminal-followup">${buildSpeakingPrompt(d.followUpQ, d.starter)}</div>
+                        </div>`;
+                    break;
+                case 'matchVocab':
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto fade-in">
+                            <h2 class="font-epic text-4xl text-textMain mb-12 text-center uppercase tracking-widest">${d.title}</h2>
+                            <div class="flex flex-col md:flex-row gap-8">
+                                <div class="w-full md:w-1/3 flex flex-col gap-4" id="vocab-bank">
+                                    ${[...d.pairs].sort(()=>Math.random()-0.5).map(p => `
+                                        <button onclick="selectVocab(this)" class="vocab-pill bg-panelDark border border-[#1E293B] p-5 font-epic text-2xl text-textMain hover:border-accentHacker transition-colors rounded shadow-md tracking-widest uppercase" data-word="${p.w}">${p.w}</button>
+                                    `).join('')}
+                                </div>
+                                <div class="w-full md:w-2/3 flex flex-col gap-4">
+                                    ${[...d.pairs].sort(()=>Math.random()-0.5).map((p, i) => `
+                                        <div class="bg-panelDark border border-[#1E293B] p-4 shadow-sm flex items-center gap-6 rounded">
+                                            <div class="vocab-drop w-48 h-16 border border-dashed border-[#555] flex items-center justify-center cursor-pointer bg-[#020617] transition-colors rounded" onclick="dropVocab(this, '${p.w}')"></div>
+                                            <p class="font-ui text-sm text-textMuted flex-1 leading-relaxed">"${p.d}"</p>
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        </div>`;
+                    break;
+                case 'bugFixer':
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto fade-in text-center flex flex-col items-center">
+                            <h2 class="font-epic text-4xl text-textMain mb-4 tracking-widest uppercase">${d.title}</h2>
+                            <p class="font-ui text-textMuted text-xs mb-10 font-bold uppercase tracking-[0.2em]">${d.instruction}</p>
+                            
+                            <div class="ws-panel w-full p-12 rounded shadow-xl mb-10 text-left leading-[3.5rem] font-epic text-3xl text-textMain bg-[#0A0F1C] border-l-4 border-accentHacker" id="redact-container">
+                                ${d.htmlText}
+                            </div>
+                            <div id="decoder-followup" class="hidden w-full">${buildSpeakingPrompt(d.followUpQ, d.starter)}</div>
+                        </div>`;
+                    setTimeout(() => {
+                        document.querySelectorAll('.bug-target').forEach(el => {
+                            el.addEventListener('click', (e) => fixBug(e.target));
+                        });
+                    }, 100);
+                    break;
+                case 'shift':
+                    content = `
+                        <div class="w-full text-center fade-in flex flex-col items-center justify-center h-full">
+                            <div class="bg-dangerRed text-white px-6 py-1 rounded font-epic font-bold text-lg animate-pulse mb-6 tracking-[0.3em] uppercase">SYSTEM ALERT</div>
+                            <h1 class="font-epic text-5xl md:text-7xl text-textMain mb-6 tracking-widest uppercase">${d.title}</h1>
+                            <div class="max-w-2xl mx-auto text-center ws-panel p-8 rounded border border-dangerRed mb-12">
+                                <p class="font-ui text-lg text-textMain leading-relaxed">${d.desc}</p>
+                            </div>
+                            <button onclick="nav(1)" class="btn-cyber px-16 py-4 rounded border-dangerRed text-dangerRed hover:bg-dangerRed hover:text-white hover:shadow-[0_0_20px_rgba(239,68,68,0.4)]">ACKNOWLEDGE</button>
+                        </div>`;
+                    break;
+                case 'lever':
+                    content = `
+                        <div class="w-full max-w-5xl mx-auto fade-in text-center flex flex-col items-center justify-center h-full">
+                            <h2 class="font-epic text-4xl text-textMain mb-12 tracking-widest uppercase">${d.title}</h2>
+                            
+                            <div class="flex items-center justify-between w-full bg-panelDark p-12 border border-[#1E293B] rounded mb-12 shadow-2xl relative">
+                                <div class="w-5/12 text-right pr-8 border-r border-[#1E293B]">
+                                    <p id="lvr-c-a" class="font-epic text-textMuted text-lg tracking-[0.3em] font-bold mb-3 transition-opacity uppercase">${d.conceptA}</p>
+                                    <p id="lvr-t-a" class="font-epic text-3xl text-textMain transition-opacity">${d.textA}</p>
+                                </div>
+                                
+                                <div class="w-2/12 flex justify-center absolute left-1/2 -translate-x-1/2 z-10">
+                                    <div class="lever-track" id="grammar-lever" onclick="toggleLever()">
+                                        <div class="lever-thumb"></div>
+                                    </div>
+                                </div>
+
+                                <div class="w-5/12 text-left pl-8 border-l border-[#1E293B]">
+                                    <p id="lvr-c-b" class="font-epic text-accentHacker text-lg tracking-[0.3em] font-bold mb-3 opacity-30 transition-opacity uppercase">${d.conceptB}</p>
+                                    <p id="lvr-t-b" class="font-epic text-3xl text-accentHacker opacity-30 transition-opacity glow-green">${d.textB}</p>
+                                </div>
+                            </div>
+
+                            <div class="bg-[#020617] border border-[#1E293B] p-6 max-w-3xl rounded border-l-4 border-accentHacker">
+                                <p class="font-ui text-sm text-textMain leading-relaxed tracking-wide"><i class="fa-solid fa-circle-info text-accentHacker mr-3"></i> ${d.rule}</p>
+                            </div>
+                        </div>`;
+                    state.mechanics.leverState = false;
+                    break;
+                case 'mcqTrial':
+                    content = `
+                        <div class="w-full max-w-3xl mx-auto fade-in">
+                            <p class="font-epic text-accentHacker tracking-[0.3em] text-sm mb-4 uppercase font-bold border-b border-accentHacker inline-block pb-1">Grammar Check</p>
+                            <h2 class="font-epic text-4xl text-textMain mb-10 leading-snug font-bold">${d.q}</h2>
+                            <div class="space-y-4">
+                                ${d.options.map((opt, i) => `
+                                    <button onclick="checkMCQ(this, ${i}, ${d.correct !== undefined ? d.correct : i})" class="w-full bg-panelDark border border-[#1E293B] p-6 rounded text-left font-epic text-2xl text-textMain hover:border-accentHacker transition-colors group shadow-sm flex items-center gap-4">
+                                        <div class="w-10 h-10 border border-[#333] flex items-center justify-center font-epic text-textMuted group-hover:border-accentHacker group-hover:text-accentHacker transition-colors">${String.fromCharCode(65+i)}</div>
+                                        <span>${opt}</span>
+                                    </button>
+                                `).join('')}
+                            </div>
+                            <div id="follow-up-box" class="hidden">
+                                ${buildSpeakingPrompt(d.followUpQ, d.starter)}
+                            </div>
+                        </div>`;
+                    break;
+                case 'decoder':
+                    let shuffled = [...d.blocks].sort(()=>Math.random()-0.5);
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto fade-in text-center">
+                            <h2 class="font-epic text-4xl text-textMain mb-8 uppercase tracking-widest">${d.title}</h2>
+                            <div id="decoder-ans" class="min-h-[100px] bg-[#020617] border border-dashed border-[#555] p-6 mb-10 flex flex-wrap gap-3 justify-center items-center shadow-inner relative">
+                                <div id="decoder-placeholder" class="absolute top-3 left-4 text-textMuted text-xs uppercase tracking-widest font-epic"><i class="fa-solid fa-code mr-2"></i> Assemble Syntax</div>
+                            </div>
+                            <div id="decoder-bank" class="flex flex-wrap gap-4 justify-center mb-12">
+                                ${shuffled.map(w => `<button onclick="moveBlock(this)" class="bg-transparent border border-[#555] px-8 py-4 text-xl uppercase tracking-widest font-epic font-bold text-textMain hover:border-accentHacker hover:text-accentHacker transition-colors">${w}</button>`).join('')}
+                            </div>
+                            <button id="verify-btn" onclick="checkDecoder('${d.correct}')" class="btn-cyber px-12 py-4 text-lg">VERIFY CODE</button>
+                            
+                            <div id="decoder-followup" class="hidden mt-6">
+                                ${buildSpeakingPrompt(d.followUpQ, d.starter)}
+                            </div>
+                        </div>`;
+                    break;
+                case 'qRoulette':
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto fade-in text-center flex flex-col items-center">
+                            <p class="font-ui text-textMuted font-bold mb-4 uppercase text-xs tracking-widest"><i class="fa-solid fa-arrows-spin mr-2"></i> ${d.instruction}</p>
+                            <h2 class="font-epic text-6xl text-textMain mb-12 tracking-widest uppercase">${d.title}</h2>
+                            
+                            <div class="w-full max-w-3xl mb-12 h-48 flex items-center justify-center overflow-hidden relative bg-[#020617] border border-[#1E293B] rounded shadow-inner">
+                                <h3 id="roulette-text" class="font-epic text-3xl md:text-4xl text-accentHacker font-bold relative z-20 transition-all duration-75 text-center px-8">Spin to load query</h3>
+                            </div>
+                            
+                            <button id="spin-btn" onclick="spinRoulette(${state.step})" class="font-epic text-2xl btn-cyber px-20 py-4 rounded">SPIN</button>
+                            
+                            <div id="roulette-followup" class="hidden w-full">
+                                ${buildSpeakingPrompt('Now, ask the Handler a question!', '"What about you? Do you..."')}
+                            </div>
+                        </div>`;
+                    break;
+                case 'crossroads':
+                    content = `
+                        <div class="w-full max-w-5xl mx-auto fade-in text-center">
+                            <p class="font-ui text-accentRed text-[10px] font-bold mb-2 uppercase tracking-[0.4em] animate-pulse">Critical Decision</p>
+                            <h2 class="font-epic text-6xl text-textMain mb-10 tracking-widest uppercase">${d.title}</h2>
+                            <div class="p-10 mb-12 max-w-3xl mx-auto text-center border border-[#1E293B] bg-panelDark rounded shadow-xl">
+                                <p class="font-epic text-3xl text-textMain leading-relaxed italic">"${d.dilemma}"</p>
+                            </div>
+                            
+                            <div class="flex flex-col md:flex-row justify-center gap-6 px-4">
+                                <button onclick="triggerPraise('DECISION LOGGED', 'AGENCY NOTIFIED'); nav(1)" class="flex-1 py-10 bg-[#020617] border border-[#1E293B] rounded hover:border-accentHacker hover:bg-accentHacker/5 group transition-all relative">
+                                    <span class="font-epic text-3xl text-textMain group-hover:text-accentHacker block mb-2 tracking-widest uppercase">${d.opt1}</span>
+                                    <span class="font-ui font-bold text-textMuted text-[10px] tracking-[0.2em] uppercase">"I would choose..."</span>
+                                </button>
+                                <button onclick="triggerPraise('DECISION LOGGED', 'AGENCY NOTIFIED'); nav(1)" class="flex-1 py-10 bg-[#020617] border border-[#1E293B] rounded hover:border-accentHacker hover:bg-accentHacker/5 group transition-all relative">
+                                    <span class="font-epic text-3xl text-textMain group-hover:text-accentHacker block mb-2 tracking-widest uppercase">${d.opt2}</span>
+                                    <span class="font-ui font-bold text-textMuted text-[10px] tracking-[0.2em] uppercase">"I would choose..."</span>
+                                </button>
+                            </div>
+                        </div>`;
+                    break;
+                case 'polygraph':
+                    content = `
+                        <div class="w-full max-w-4xl mx-auto text-center fade-in h-full flex flex-col justify-center items-center">
+                            <h2 class="font-epic text-4xl text-textMain mb-10 tracking-widest uppercase">${d.title}</h2>
+                            <div class="ws-panel p-12 md:p-16 mb-10 relative overflow-hidden border-t-4 border-dangerRed w-full rounded">
+                                <div class="w-full h-16 mb-8 overflow-hidden relative opacity-50">
+                                    <svg class="w-full h-full" preserveAspectRatio="none" viewBox="0 0 100 20">
+                                        <path d="M0,10 L10,10 L15,2 L20,18 L25,10 L100,10" fill="none" stroke="#EF4444" stroke-width="2" class="polygraph-line"/>
+                                    </svg>
+                                </div>
+                                <p class="font-ui text-3xl md:text-4xl leading-relaxed text-textMain mb-8 font-bold italic">"${d.statement}"</p>
+                                <p class="font-epic text-dangerRed text-2xl tracking-widest uppercase">"${d.starter}"</p>
+                            </div>
+                            <p class="font-epic text-textMuted text-sm tracking-widest animate-pulse uppercase"><i class="fa-solid fa-microphone mr-2"></i> Speak to Handler</p>
+                        </div>`;
+                    break;
+                case 'homework':
+                    content = `
+                        <div class="w-full max-w-md mx-auto fade-in text-center flex flex-col items-center bg-panelDark p-12 border-t-4 border-accentHacker rounded shadow-2xl">
+                            <i class="fa-solid fa-mobile-screen-button text-6xl text-accentHacker mb-6 glow-green"></i>
+                            <h2 class="font-epic text-4xl text-textMain mb-4 tracking-widest uppercase">${d.title}</h2>
+                            <p class="font-ui text-textMuted text-sm font-bold leading-relaxed mb-10 uppercase tracking-widest">${d.desc}</p>
+                            <a href="#" class="w-full btn-cyber py-4 rounded text-lg inline-block">LAUNCH ${d.appName}</a>
+                        </div>`;
+                    break;
+                case 'curtain':
+                    content = `
+                        <div class="w-full max-w-3xl mx-auto fade-in text-center">
+                            <div class="inline-block mb-8">
+                                <i class="fa-solid fa-user-secret text-9xl text-accentHacker glow-green"></i>
+                            </div>
+                            <h1 class="font-epic text-6xl md:text-8xl text-textMain mb-6 tracking-widest uppercase">${d.title}</h1>
+                            <p class="font-ui text-sm text-textMuted font-bold mb-12 uppercase leading-relaxed max-w-xl mx-auto tracking-widest">${d.desc}</p>
+                            
+                            <div class="bg-[#020617] p-8 inline-block min-w-[300px] mb-16 rounded border border-[#1E293B] shadow-lg">
+                                <p class="font-ui text-[10px] text-textMuted mb-2 uppercase font-bold tracking-[0.4em]">Final Intel Points</p>
+                                <p class="font-epic text-7xl text-accentHacker glow-green">${state.xp}</p>
+                            </div>
+                            
+                            <br>
+                            <button onclick="location.reload()" class="font-ui text-textMuted text-xs font-bold hover:text-white transition-colors uppercase tracking-[0.3em] border-b border-transparent hover:border-white pb-1">Disconnect System</button>
+                        </div>`;
+                    break;
+            }
+
+            container.innerHTML = content;
+        }
+
+        // --- STREAMING_CHUNK:Mechanics Logic ---
+        
+        function registerID() {
+            let val = document.getElementById('id-input').value.trim();
+            if(val) {
+                state.studentName = val;
+                triggerPraise('AUTHENTICATED', 'ACCESS GRANTED');
+                autoAdvanceTimeout = setTimeout(() => nav(1), 1500);
+            }
+        }
+
+        function selectBrief(btn, briefId, ansId) {
+            document.querySelectorAll('.brief-card').forEach(b => {
+                b.classList.remove('border-accentHacker', 'bg-accentHacker/5');
+            });
+            btn.classList.add('border-accentHacker', 'bg-accentHacker/5');
+            
+            if(briefId === ansId) {
+                triggerPraise('TARGET CONFIRMED', 'GOOD EYE');
+                document.querySelectorAll('.brief-card').forEach(b => b.classList.add('pointer-events-none'));
+                const fu = document.getElementById('follow-up-box');
+                if(fu) fu.classList.remove('hidden');
+            } else {
+                takeDamage();
+            }
+        }
+
+        function openVocabModal(element, title, def, q, starter) {
+            const links = document.querySelectorAll('.vocab-link');
+            links.forEach(l => l.classList.remove('active'));
+            element.classList.add('active');
+            
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-def').innerText = def;
+            document.getElementById('modal-q').innerText = `"${q}"`;
+            document.getElementById('modal-starter').innerText = `"${starter}"`;
+            
+            document.getElementById('vocab-modal').classList.remove('hidden');
+            triggerPraise('DECRYPTED!', 'SYNTAX REVEALED');
+            
+            setTimeout(() => {
+                document.getElementById('vocab-modal').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            }, 100);
+        }
+
+        let selectedPill = null;
+        function selectVocab(el) {
+            if(selectedPill) selectedPill.classList.remove('border-accentHacker', 'text-accentHacker');
+            selectedPill = el;
+            el.classList.add('border-accentHacker', 'text-accentHacker');
+        }
+        function dropVocab(slot, correctWord) {
+            if(!selectedPill) return;
+            if(selectedPill.getAttribute('data-word') === correctWord) {
+                slot.innerHTML = `<span class="font-epic text-2xl text-accentHacker tracking-widest uppercase">${correctWord}</span>`;
+                slot.classList.replace('border-dashed', 'border-solid');
+                slot.classList.replace('border-[#555]', 'border-accentHacker');
+                slot.classList.replace('bg-[#020617]', 'bg-accentHacker/10');
+                selectedPill.style.display = 'none';
+                selectedPill = null;
+                const total = document.querySelectorAll('.vocab-drop').length;
+                const done = document.querySelectorAll('.vocab-drop.border-accentHacker').length;
+                if(total === done) triggerPraise('DECRYPTED!', 'DICTIONARY UPDATED');
+            } else {
+                takeDamage();
+            }
+        }
+
+        function moveBlock(btn) {
+            const ans = document.getElementById('decoder-ans');
+            const bank = document.getElementById('decoder-bank');
+            const placeholder = document.getElementById('decoder-placeholder');
+            
+            if(btn.parentElement === bank) {
+                ans.appendChild(btn);
+                btn.classList.replace('bg-transparent', 'bg-panelDark');
+                if(placeholder) placeholder.style.display = 'none';
+            } else {
+                bank.appendChild(btn);
+                btn.classList.replace('bg-panelDark', 'bg-transparent');
+                if(ans.querySelectorAll('button').length === 0 && placeholder) placeholder.style.display = 'block';
+            }
+        }
+        
+        function checkDecoder(correctStr) {
+            const current = Array.from(document.getElementById('decoder-ans').querySelectorAll('button')).map(b => b.innerText).join(' ');
+            if(current.toUpperCase() === correctStr.toUpperCase()) {
+                document.getElementById('decoder-ans').style.borderColor = '#10B981';
+                document.getElementById('verify-btn').classList.add('hidden');
+                const fu = document.getElementById('decoder-followup');
+                if(fu) fu.classList.remove('hidden');
+                triggerPraise('HACK SUCCESSFUL!', 'SYNTAX VERIFIED');
+            } else {
+                takeDamage();
+            }
+        }
+
+        function toggleLever() {
+            const track = document.getElementById('grammar-lever');
+            state.mechanics.leverState = !state.mechanics.leverState;
+            const [ca, ta, cb, tb] = ['lvr-c-a', 'lvr-t-a', 'lvr-c-b', 'lvr-t-b'].map(id => document.getElementById(id));
+            if(state.mechanics.leverState) {
+                track.classList.add('toggled');
+                ca.classList.add('opacity-30'); ta.classList.add('opacity-30');
+                cb.classList.remove('opacity-30'); tb.classList.remove('opacity-30');
+            } else {
+                track.classList.remove('toggled');
+                ca.classList.remove('opacity-30'); ta.classList.remove('opacity-30');
+                cb.classList.add('opacity-30'); tb.classList.add('opacity-30');
+            }
+        }
+
+        function fixBug(el) {
+            if(el.classList.contains('solved')) return;
+            el.innerText = el.getAttribute('data-ans');
+            el.classList.add('solved');
+            
+            const bugs = document.querySelectorAll('.bug-target');
+            const solved = document.querySelectorAll('.bug-target.solved');
+            if(bugs.length === solved.length) {
+                triggerPraise('BUG FIXED!', 'SYNTAX CORRECT');
+                const fu = document.getElementById('decoder-followup');
+                if(fu) fu.classList.remove('hidden');
+            }
+        }
+
+        let rouletteSpinning = false;
+        function spinRoulette(stepIndex) {
+            if(rouletteSpinning) return;
+            rouletteSpinning = true;
+            const textEl = document.getElementById('roulette-text'); const btn = document.getElementById('spin-btn'); const fu = document.getElementById('roulette-followup');
+            const qList = lesson[stepIndex].questions;
+            btn.classList.add('opacity-50', 'pointer-events-none'); fu.classList.add('hidden'); textEl.classList.remove('text-accentHacker');
+            let spins = 0; const maxSpins = 20;
+            const interval = setInterval(() => {
+                textEl.innerText = qList[Math.floor(Math.random() * qList.length)]; spins++;
+                if(spins >= maxSpins) {
+                    clearInterval(interval);
+                    textEl.innerText = `"${qList[Math.floor(Math.random() * qList.length)]}"`; textEl.classList.add('text-accentHacker');
+                    btn.innerText = "I ANSWERED"; btn.classList.remove('opacity-50', 'pointer-events-none');
+                    btn.onclick = () => { fu.classList.remove('hidden'); btn.classList.add('hidden'); triggerPraise('INTEL LOGGED!', 'GOOD WORK'); };
+                    rouletteSpinning = false;
+                }
+            }, 80);
+        }
+
+        // --- STREAMING_CHUNK:Confetti Engine ---
+        function shootConfetti() {
+            const cCanvas = document.createElement('canvas'); cCanvas.style.position = 'fixed'; cCanvas.style.inset = 0; cCanvas.style.pointerEvents = 'none'; cCanvas.style.zIndex = 9999; document.body.appendChild(cCanvas);
+            const cCtx = cCanvas.getContext('2d'); cCanvas.width = window.innerWidth; cCanvas.height = window.innerHeight;
+            const pieces = []; const colors = ['#10B981', '#F59E0B', '#FFFFFF'];
+            for(let i=0; i<60; i++) pieces.push({ x: cCanvas.width/2, y: cCanvas.height/2+100, vx: (Math.random()-0.5)*20, vy: (Math.random()-1)*20-5, size: Math.random()*10+5, color: colors[Math.floor(Math.random()*colors.length)], rot: Math.random()*360, rotSpeed: (Math.random()-0.5)*10 });
+            function animateC() {
+                cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height); let active = false;
+                pieces.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += 0.5; p.rot += p.rotSpeed; if(p.y < cCanvas.height) active = true; cCtx.save(); cCtx.translate(p.x, p.y); cCtx.rotate(p.rot*Math.PI/180); cCtx.fillStyle = p.color; cCtx.fillRect(-p.size/2, -p.size/2, p.size, p.size); cCtx.restore(); });
+                if(active) requestAnimationFrame(animateC); else document.body.removeChild(cCanvas);
+            }
+            animateC();
+        }
+
+        window.onload = () => { updateHUD(); };
+    </script>
+</body>
+</html>
